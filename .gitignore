@@ -1,0 +1,5 @@
+# Zugangsdaten nie einchecken
+secrets.h
+secrets.yaml
+*.bak
+.DS_Store

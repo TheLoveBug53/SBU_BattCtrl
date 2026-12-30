@@ -1,0 +1,14 @@
+# BattCtrl - Zeitplan-Datei (Beispiel)
+# Liegt auf dem FTP-Server, Pfad in config.h bzw. auf der Weboberflaeche.
+# Eine Zeile je Zeitpunkt, Zeiten aufsteigend, ab dem Zeitpunkt gilt die Zeile bis zur naechsten.
+# Zeit in Winterzeit (MEZ), auch im Sommer.  Zeilen mit # sind Kommentare.
+#
+# Modus 0, Leistung > 0 : mindestens mit dieser Leistung laden (auch aus dem Netz)
+# Modus 0, Leistung = 0 : Eigenverbrauch (Nulleinspeisung)
+# Modus 0, Leistung < 0 : Entladen auf hoechstens diesen Betrag begrenzen
+# Modus 1               : SoC halten, nur PV-Ueberschuss laden (Leistung egal)
+# Modus 2, Leistung >= 0: Batterie ruht, Ueberschuss ins Netz (Leistung > 0 = Einspeisegrenze)
+#
+# Datum       Zeit      Modus  Leistung [W]
+01.01.2027   06:00:00   0      0
+01.01.2027   22:00:00   1      0

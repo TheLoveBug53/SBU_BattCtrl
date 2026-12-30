@@ -1,0 +1,47 @@
+# Beispielkarten für SBU_BattCtrl (Sections-Dashboard)
+# Als "Manuell"-Karte einfügen.
+type: vertical-stack
+cards:
+  - type: tile
+    entity: sensor.battctrl_homebatterystateofcharge
+    name: Ladezustand
+  - type: entities
+    title: Batterie
+    entities:
+      - entity: sensor.battctrl_homebatterypower
+        name: Leistung (+ Entladen)
+      - entity: sensor.battctrl_gridpower
+        name: Netz (+ Bezug)
+      - entity: sensor.battctrl_homebatterysaturationstate
+        name: Sättigung
+      - entity: sensor.battctrl_homebatteryctrlstate
+        name: Reglerzustand
+      - entity: sensor.battctrl_homebatteryctrlsource
+        name: Sollwertquelle
+  - type: entities
+    title: Steuerung
+    entities:
+      - entity: input_number.battery_target_mode_calculated
+        name: Modus
+      - entity: input_number.battery_target_power_calculated
+        name: Sollleistung
+      - entity: number.battctrl_homebatterymaxsoc
+        name: Max SoC
+      - entity: number.battctrl_homebatteryminsoc
+        name: Min SoC
+      - entity: switch.battctrl_homebatterybalancer
+        name: Balancer
+      - entity: button.battctrl_homebatterysocadaptationstart
+        name: SoC-Adaption starten
+  - type: glance
+    title: Diagnose
+    columns: 4
+    entities:
+      - entity: sensor.battctrl_homebatterydiagval_version
+        name: Version
+      - entity: sensor.battctrl_homebatterydiagval_freeram
+        name: RAM frei
+      - entity: sensor.battctrl_homebatterydiagval_resetreason
+        name: Reset
+      - entity: input_number.watchdog_fail_counter
+        name: Watchdog

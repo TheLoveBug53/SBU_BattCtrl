@@ -1,0 +1,719 @@
+# ============================================================
+# SBU_BattCtrl – Home-Assistant-Package (passend zu Firmware 2.1.0)
+# Arduino-Batteriecontroller für SMA Sunny Backup SBU 5000
+# MQTT-Schnittstelle: docs/mqtt.md
+#
+# Ablage: /config/packages/battctrl.yaml
+# Voraussetzung in configuration.yaml:
+#   homeassistant:
+#     packages: !include_dir_named packages
+#
+# Alle Entitäten erscheinen unter dem Gerät "BattCtrl".
+# Entitäts-IDs: sensor.battctrl_<name>, z. B. sensor.battctrl_homebatterystateofcharge
+# ============================================================
+
+mqtt:
+  binary_sensor:
+    - name: "PublicGridOn"
+      unique_id: "battctrl_public_grid_on"
+      state_topic: "HomeBattery/GridOn"
+      payload_on: "1"
+      payload_off: "0"
+      icon: mdi:transmission-tower
+      expire_after: 120
+      device: &battctrl_device
+        identifiers: ["homebattery_arduino"]
+        name: "BattCtrl"
+        manufacturer: "DIY"
+        model: "SBU_BattCtrl"
+        # configuration_url: "http://<IP-des-Arduino>"
+
+    - name: "HomeBatterySaturation"
+      unique_id: "battctrl_saturation"
+      state_topic: "HomeBattery/Status/SaturationState"
+      value_template: "{{ 'ON' if value in ['charge', 'discharge'] else 'OFF' }}"
+      device_class: problem
+      expire_after: 180
+      device: *battctrl_device
+
+    - name: "HomeBatterySaturationProbe"
+      unique_id: "battctrl_saturation_probe"
+      state_topic: "HomeBattery/Status/SaturationProbe"
+      payload_on: "true"
+      payload_off: "false"
+      expire_after: 180
+      device: *battctrl_device
+
+    - name: "HomeBatteryProblem"
+      unique_id: "battctrl_problem"
+      state_topic: "HomeBattery/Status/Problem"
+      payload_on: "true"
+      payload_off: "false"
+      device_class: problem
+      expire_after: 180
+      device: *battctrl_device
+
+  switch:
+    - name: "HomeBatteryBalancer"
+      unique_id: "battctrl_balancer"
+      command_topic: "HomeBattery/MqttRemoteControl/balancer_on"
+      payload_on: "true"
+      payload_off: "false"
+      optimistic: true
+      retain: true
+      icon: mdi:scale-balance
+      device: *battctrl_device
+
+  button:
+    - name: "HomeBatterySocAdaptationStart"
+      unique_id: "battctrl_soc_adaptation_start"
+      command_topic: "HomeBattery/MqttRemoteControl/soc_adaptation"
+      payload_press: "start"
+      retain: false
+      icon: mdi:battery-sync
+      device: *battctrl_device
+
+    - name: "HomeBatterySocAdaptationStop"
+      unique_id: "battctrl_soc_adaptation_stop"
+      command_topic: "HomeBattery/MqttRemoteControl/soc_adaptation"
+      payload_press: "stop"
+      retain: false
+      icon: mdi:stop-circle-outline
+      device: *battctrl_device
+
+  sensor:
+    # ---------- Messwerte ----------
+    - name: "HomeBatteryVoltage"
+      unique_id: "battctrl_voltage"
+      state_topic: "HomeBattery/Voltage"
+      unit_of_measurement: "V"
+      device_class: voltage
+      state_class: measurement
+      suggested_display_precision: 1
+      expire_after: 30
+      device: *battctrl_device
+
+    - name: "HomeBatteryCurrent"
+      unique_id: "battctrl_current"
+      state_topic: "HomeBattery/Ampere"
+      unit_of_measurement: "A"
+      device_class: current
+      state_class: measurement
+      suggested_display_precision: 1
+      expire_after: 30
+      device: *battctrl_device
+
+    # positiv = Entladen, negativ = Laden
+    - name: "HomeBatteryPower"
+      unique_id: "battctrl_power"
+      state_topic: "HomeBattery/Power"
+      value_template: "{{ ((value | float(0)) / 10) | round(0) * 10 }}"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      expire_after: 30
+      icon: mdi:sine-wave
+      device: *battctrl_device
+
+    - name: "HomeBatteryPowerIn"
+      unique_id: "battctrl_power_in"
+      state_topic: "HomeBattery/PowerIn"
+      value_template: "{{ ((value | float(0)) / 10) | round(0) * 10 }}"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      expire_after: 30
+      device: *battctrl_device
+
+    - name: "HomeBatteryPowerOut"
+      unique_id: "battctrl_power_out"
+      state_topic: "HomeBattery/PowerOut"
+      value_template: "{{ ((value | float(0)) / 10) | round(0) * 10 }}"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      expire_after: 30
+      device: *battctrl_device
+
+    # für das HA-Energie-Dashboard (Batterie: geladen / entladen)
+    - name: "HomeBatteryEnergyIn"
+      unique_id: "battctrl_energy_in"
+      state_topic: "HomeBattery/EnergyIn"
+      unit_of_measurement: "kWh"
+      device_class: energy
+      state_class: total_increasing
+      device: *battctrl_device
+
+    - name: "HomeBatteryEnergyOut"
+      unique_id: "battctrl_energy_out"
+      state_topic: "HomeBattery/EnergyOut"
+      value_template: "{{ [value | float(0), 0] | max }}"
+      unit_of_measurement: "kWh"
+      device_class: energy
+      state_class: total_increasing
+      device: *battctrl_device
+
+    - name: "HomeBatteryTemperature"
+      unique_id: "battctrl_temperature"
+      state_topic: "HomeBattery/Temperature"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+      expire_after: 30
+      device: *battctrl_device
+
+    - name: "HomeBatteryStateOfCharge"
+      unique_id: "battctrl_soc"
+      state_topic: "HomeBattery/SoC"
+      unit_of_measurement: "%"
+      device_class: battery
+      state_class: measurement
+      expire_after: 30
+      device: *battctrl_device
+
+    # Netzleistung am Übergabepunkt: positiv = Bezug, negativ = Einspeisung
+    - name: "GridPower"
+      unique_id: "battctrl_grid_power"
+      state_topic: "HomeBattery/GridPower"
+      value_template: "{{ ((value | float(0)) / 10) | round(0) * 10 }}"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      expire_after: 30
+      device: *battctrl_device
+
+    # ---------- Sättigung (Lade-/Entladegrenze erreicht) ----------
+    - name: "HomeBatterySaturationState"
+      unique_id: "battctrl_saturation_state"
+      state_topic: "HomeBattery/Status/SaturationState"
+      device_class: enum
+      options: [none, charge, discharge, full, empty]
+      expire_after: 30
+      icon: mdi:battery-alert-variant-outline
+      device: *battctrl_device
+
+    - name: "HomeBatterySaturationPower"
+      unique_id: "battctrl_saturation_power"
+      state_topic: "HomeBattery/Status/SaturationPower"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      expire_after: 30
+      device: *battctrl_device
+
+    - name: "HomeBatterySaturationUnmet"
+      unique_id: "battctrl_saturation_unmet"
+      state_topic: "HomeBattery/Status/SaturationUnmet"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      expire_after: 30
+      device: *battctrl_device
+
+    # Überschuss, den die Batterie in der Sättigung nicht mehr aufnimmt
+    # → für weitere Verbraucher (Wallbox, Heizstab, Zweitspeicher)
+    - name: "HomeBatterySaturationSurplus"
+      unique_id: "battctrl_saturation_surplus"
+      state_topic: "HomeBattery/Status/SaturationSurplus"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      expire_after: 30
+      device: *battctrl_device
+
+    - name: "HomeBatterySaturationLimit"
+      unique_id: "battctrl_saturation_limit"
+      state_topic: "HomeBattery/Status/SaturationLimit"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      expire_after: 30
+      device: *battctrl_device
+
+    # ---------- SoC-Adaption (Vollladung zur SoC-Kalibrierung) ----------
+    - name: "HomeBatterySocAdaptation"
+      unique_id: "battctrl_soc_adaptation"
+      state_topic: "HomeBattery/Status/SocAdaptation"
+      device_class: enum
+      options: [idle, active]
+      expire_after: 30
+      device: *battctrl_device
+
+    - name: "HomeBatterySocAdaptationAgeDays"
+      unique_id: "battctrl_soc_adaptation_age_days"
+      state_topic: "HomeBattery/Status/SocAdaptationAgeDays"
+      unit_of_measurement: "d"
+      state_class: measurement
+      expire_after: 30
+      icon: mdi:calendar-clock
+      device: *battctrl_device
+
+    # ---------- SBU- und BMS-Zustand ----------
+    - name: "HomeBatterySbuState"
+      unique_id: "battctrl_sbu_state"
+      state_topic: "HomeBattery/Status/SbuState"
+      expire_after: 30
+      icon: mdi:information-outline
+      device: *battctrl_device
+
+    - name: "HomeBatterySbuError"
+      unique_id: "battctrl_sbu_error"
+      state_topic: "HomeBattery/Status/SbuError"
+      expire_after: 30
+      icon: mdi:alert-circle-outline
+      device: *battctrl_device
+
+    - name: "HomeBatteryBmsAlarms"
+      unique_id: "battctrl_bms_alarms"
+      state_topic: "HomeBattery/Status/BmsAlarms"
+      value_template: "{{ (value_json.list | default([])) | join(', ') or 'keine' }}"
+      json_attributes_topic: "HomeBattery/Status/BmsAlarms"
+      expire_after: 30
+      icon: mdi:alert
+      device: *battctrl_device
+
+    - name: "HomeBatteryBmsWarnings"
+      unique_id: "battctrl_bms_warnings"
+      state_topic: "HomeBattery/Status/BmsWarnings"
+      value_template: "{{ (value_json.list | default([])) | join(', ') or 'keine' }}"
+      json_attributes_topic: "HomeBattery/Status/BmsWarnings"
+      expire_after: 30
+      icon: mdi:alert-outline
+      device: *battctrl_device
+
+    - name: "HomeBatteryDischargeVoltageLimit"
+      unique_id: "battctrl_discharge_voltage_limit"
+      state_topic: "HomeBattery/Status/DischargeVoltageLimit"
+      unit_of_measurement: "V"
+      device_class: voltage
+      state_class: measurement
+      expire_after: 30
+      device: *battctrl_device
+
+    # ---------- Grenzen laut BMS (CAN 0x351) ----------
+    - name: "HomeBatteryChargeCurrentLimit"
+      unique_id: "battctrl_charge_current_limit"
+      state_topic: "HomeBattery/Status/ChargeCurrentLimit"
+      unit_of_measurement: "A"
+      device_class: current
+      state_class: measurement
+      expire_after: 30
+      device: *battctrl_device
+
+    - name: "HomeBatteryChargePowerLimit"
+      unique_id: "battctrl_charge_power_limit"
+      state_topic: "HomeBattery/Status/ChargePowerLimit"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      expire_after: 30
+      device: *battctrl_device
+
+    - name: "HomeBatteryChargeVoltageLimit"
+      unique_id: "battctrl_charge_voltage_limit"
+      state_topic: "HomeBattery/Status/ChargeVoltageLimit"
+      unit_of_measurement: "V"
+      device_class: voltage
+      state_class: measurement
+      expire_after: 30
+      device: *battctrl_device
+
+    - name: "HomeBatteryDischargeCurrentLimit"
+      unique_id: "battctrl_discharge_current_limit"
+      state_topic: "HomeBattery/Status/DischargeCurrentLimit"
+      unit_of_measurement: "A"
+      device_class: current
+      state_class: measurement
+      expire_after: 30
+      device: *battctrl_device
+
+    # ---------- Diagnose ----------
+    - name: "Watchdog Last Value"
+      unique_id: "battctrl_watchdog_last_value"
+      state_topic: "HomeBattery/DiagVals/Watchdog"
+      expire_after: 30
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "HomeBatteryCtrlMode"
+      unique_id: "battctrl_ctrl_mode"
+      state_topic: "HomeBattery/DiagVals/CtrlMode"
+      expire_after: 30
+      icon: mdi:battery-sync-outline
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "HomeBatteryDiagVal_Psbu"
+      unique_id: "battctrl_diag_psbu"
+      state_topic: "HomeBattery/DiagVals/Psbu"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      expire_after: 30
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "HomeBatteryDiagVal_Pdiff"
+      unique_id: "battctrl_diag_pdiff"
+      state_topic: "HomeBattery/DiagVals/Pdiff"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      expire_after: 30
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "Alter Msg 305"
+      unique_id: "battctrl_age_msg305"
+      state_topic: "HomeBattery/DiagVals/AgeMsg305"
+      unit_of_measurement: "s"
+      device_class: duration
+      state_class: measurement
+      suggested_display_precision: 1
+      expire_after: 30
+      icon: mdi:timer-sand
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "HomeBatteryDiagVal_Version"
+      unique_id: "battctrl_diag_version"
+      state_topic: "HomeBattery/DiagVals/Version"
+      expire_after: 30
+      icon: mdi:tag-outline
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "HomeBatteryDiagVal_Uptime"
+      unique_id: "battctrl_diag_uptime"
+      state_topic: "HomeBattery/DiagVals/Uptime"
+      expire_after: 30
+      unit_of_measurement: "s"
+      device_class: duration
+      state_class: measurement
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "HomeBatteryDiagVal_ResetReason"
+      unique_id: "battctrl_diag_reset_reason"
+      state_topic: "HomeBattery/DiagVals/ResetReason"
+      expire_after: 30
+      icon: mdi:restart-alert
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "HomeBatteryDiagVal_HangStep"
+      unique_id: "battctrl_diag_hang_step"
+      state_topic: "HomeBattery/DiagVals/HangStep"
+      expire_after: 30
+      icon: mdi:debug-step-over
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "HomeBatteryDiagVal_WdtResets"
+      unique_id: "battctrl_diag_wdt_resets"
+      state_topic: "HomeBattery/DiagVals/WdtResets"
+      expire_after: 30
+      state_class: total_increasing
+      icon: mdi:counter
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "HomeBatteryDiagVal_Boots"
+      unique_id: "battctrl_diag_boots"
+      state_topic: "HomeBattery/DiagVals/Boots"
+      expire_after: 30
+      state_class: total_increasing
+      icon: mdi:counter
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "HomeBatteryDiagVal_FreeRam"
+      unique_id: "battctrl_diag_free_ram"
+      state_topic: "HomeBattery/DiagVals/FreeRam"
+      expire_after: 30
+      unit_of_measurement: "B"
+      state_class: measurement
+      icon: mdi:memory
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "HomeBatteryDiagVal_LoopMax"
+      unique_id: "battctrl_diag_loop_max"
+      state_topic: "HomeBattery/DiagVals/LoopMax"
+      expire_after: 30
+      unit_of_measurement: "ms"
+      state_class: measurement
+      icon: mdi:timer-outline
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "HomeBatteryCtrlSource"
+      unique_id: "battctrl_ctrl_source"
+      state_topic: "HomeBattery/DiagVals/CtrlSource"
+      expire_after: 30
+      value_template: >
+        {{ {'0':'Start','1':'Hand','2':'Datei','3':'MQTT','4':'SoC-Adaption'}.get(value, value) }}
+      icon: mdi:source-branch
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "HomeBatteryCtrlState"
+      unique_id: "battctrl_ctrl_state"
+      state_topic: "HomeBattery/DiagVals/CtrlState"
+      expire_after: 30
+      value_template: >
+        {{ {'0':'Inselbetrieb','1':'Eigenverbrauch','2':'Eigenverbrauch, SoC-Grenze',
+            '3':'Laden mit Mindestleistung','4':'Eigenverbrauch, Entladen begrenzt',
+            '5':'Laden nur aus PV-Überschuss','6':'Batterie halten','7':'Einspeisebegrenzung',
+            '8':'Keine Netzdaten','9':'Keine Batteriedaten',
+            '10':'Eigenverbrauch, Min SoC erreicht'}.get(value, value) }}
+      icon: mdi:state-machine
+      entity_category: diagnostic
+      device: *battctrl_device
+
+    - name: "HomeBatteryCtrlTargetPower"
+      unique_id: "battctrl_ctrl_target_power"
+      state_topic: "HomeBattery/DiagVals/CtrlTargetPower"
+      expire_after: 30
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      entity_category: diagnostic
+      device: *battctrl_device
+
+
+  number:
+    - name: "HomeBatteryMinSoc"
+      unique_id: "battctrl_min_soc"
+      command_topic: "HomeBattery/MqttRemoteControl/min_soc"
+      state_topic: "HomeBattery/DiagVals/CtrlMinSoc"
+      min: 0
+      max: 90
+      step: 1
+      unit_of_measurement: "%"
+      mode: box
+      retain: true
+      icon: mdi:battery-low
+      device: *battctrl_device
+
+    - name: "HomeBatteryMaxSoc"
+      unique_id: "battctrl_max_soc"
+      command_topic: "HomeBattery/MqttRemoteControl/max_soc"
+      state_topic: "HomeBattery/DiagVals/CtrlMaxSoc"
+      min: 50
+      max: 100
+      step: 1
+      unit_of_measurement: "%"
+      mode: box
+      retain: true
+      icon: mdi:battery-high
+      device: *battctrl_device
+
+# ------------------------------------------------------------
+# Helfer
+# ------------------------------------------------------------
+input_number:
+  # Sollwerte für den Arduino. Eigene Automationen (z. B. Preissteuerung)
+  # setzen diese Helfer; die Automation unten sendet sie alle 10 s.
+  battery_target_mode_calculated:
+    name: Batterie Zielmodus (0 Eigenverbrauch, 1 halten, 2 ruhen)
+    min: 0
+    max: 2
+    step: 1
+    initial: 0
+    mode: box
+
+  battery_target_power_calculated:
+    name: Batterie Zielleistung
+    min: -5000
+    max: 5000
+    step: 100
+    initial: 0
+    unit_of_measurement: "W"
+    mode: box
+
+  battery_grid_power_margin:
+    name: Netz-Regellage (+ = leichter Bezug)
+    min: -200
+    max: 500
+    step: 5
+    initial: 40
+    unit_of_measurement: "W"
+    mode: box
+
+  watchdog_fail_counter:
+    name: Watchdog Fehlerzähler
+    min: 0
+    max: 10
+    step: 1
+    initial: 0
+    mode: box
+
+input_boolean:
+  watchdog_warning_active:
+    name: BattCtrl Watchdog Warnung aktiv
+    initial: false
+
+  watchdog_monitoring_enabled:
+    name: BattCtrl Watchdog Überwachung aktiv
+    initial: true
+
+input_button:
+  watchdog_acknowledge:
+    name: BattCtrl Watchdog Warnung bestätigen
+    icon: mdi:check-circle
+
+# ------------------------------------------------------------
+# Templates
+# ------------------------------------------------------------
+template:
+  - binary_sensor:
+      - name: "Battery Not Full"
+        unique_id: battctrl_battery_not_full
+        state: >
+          {% set soc = states('sensor.battctrl_homebatterystateofcharge') | float(0) %}
+          {% set max_soc = states('number.battctrl_homebatterymaxsoc') | float(100) %}
+          {{ soc < max_soc }}
+
+      # Empfehlung für eine SoC-Adaption (Vollladung) nach 21 bzw. 42 Tagen
+      - name: "Batterie Adaption empfohlen"
+        unique_id: battctrl_adaptation_suggested
+        state: >
+          {% set age = states('sensor.battctrl_homebatterysocadaptationagedays') | float(0) %}
+          {% set idle = is_state('sensor.battctrl_homebatterysocadaptation', 'idle') %}
+          {{ idle and age > 21 }}
+        attributes:
+          alter_tage: "{{ states('sensor.battctrl_homebatterysocadaptationagedays') }}"
+
+# ------------------------------------------------------------
+# Automationen
+# ------------------------------------------------------------
+automation:
+  # target_mode und target_power gelten im Arduino nur 30 s.
+  # Deshalb alle 10 s und bei jeder Änderung senden.
+  - id: battctrl_sollwerte_senden
+    alias: "BattCtrl - Sollwerte senden"
+    mode: queued
+    max: 3
+    triggers:
+      - trigger: time_pattern
+        seconds: "/10"
+      - trigger: state
+        entity_id:
+          - input_number.battery_target_mode_calculated
+          - input_number.battery_target_power_calculated
+          - input_number.battery_grid_power_margin
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: HomeBattery/MqttRemoteControl/target_mode
+          payload: "{{ states('input_number.battery_target_mode_calculated') | int(0) }}"
+          retain: true
+      - action: mqtt.publish
+        data:
+          topic: HomeBattery/MqttRemoteControl/target_power
+          payload: "{{ states('input_number.battery_target_power_calculated') | int(0) }}"
+          retain: true
+      - action: mqtt.publish
+        data:
+          topic: HomeBattery/MqttRemoteControl/grid_power_margin
+          payload: "{{ states('input_number.battery_grid_power_margin') | int(40) }}"
+          retain: true
+
+  # Watchdog: Der Arduino wechselt HomeBattery/DiagVals/Watchdog alle 60 s.
+  # Der Zähler steigt, wenn der letzte Wechsel länger als 70 s her ist.
+  - id: battctrl_watchdog_zaehler
+    alias: "BattCtrl - Watchdog-Zähler"
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        seconds: "/10"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.watchdog_monitoring_enabled
+        state: "on"
+    actions:
+      - variables:
+          e: sensor.battctrl_watchdog_last_value
+          alter: >
+            {% set s = states[e] %}
+            {% if s is none %}9999
+            {% else %}
+              {% set a = (now() - s.last_changed).total_seconds() %}
+              {{ a + 80 if s.state in ['unknown', 'unavailable'] else a }}
+            {% endif %}
+          zaehler: "{{ [((alter | float(0)) / 70) | int, 10] | min }}"
+      - if:
+          - condition: template
+            value_template: "{{ zaehler != states('input_number.watchdog_fail_counter') | int(-1) }}"
+        then:
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.watchdog_fail_counter
+            data:
+              value: "{{ zaehler }}"
+
+  - id: battctrl_watchdog_warnung
+    alias: "BattCtrl - Watchdog-Warnung"
+    mode: single
+    triggers:
+      - trigger: numeric_state
+        entity_id: input_number.watchdog_fail_counter
+        above: 5
+    conditions:
+      - condition: state
+        entity_id: input_boolean.watchdog_warning_active
+        state: "off"
+    actions:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.watchdog_warning_active
+      - action: persistent_notification.create
+        data:
+          notification_id: battctrl_watchdog
+          title: "BattCtrl antwortet nicht"
+          message: >
+            Seit mehr als 6 Minuten kein Lebenszeichen vom Arduino.
+            Netzwerk, Stromversorgung und MQTT-Broker prüfen.
+            Danach Warnung bestätigen.
+
+  - id: battctrl_watchdog_bestaetigen
+    alias: "BattCtrl - Watchdog-Warnung bestätigen"
+    triggers:
+      - trigger: state
+        entity_id: input_button.watchdog_acknowledge
+        not_from: [unknown, unavailable]
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.watchdog_warning_active
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: battctrl_watchdog
+
+  # Meldung bei Reset durch Watchdog oder Speichermangel.
+  # Trigger auf den Rücksprung der Uptime, damit ein HA-Neustart keine Meldung auslöst.
+  - id: battctrl_reset_melden
+    alias: "BattCtrl - Reset melden"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: sensor.battctrl_homebatterydiagval_uptime
+    conditions:
+      - condition: template
+        value_template: >
+          {{ is_number(trigger.from_state.state) and is_number(trigger.to_state.state)
+             and trigger.to_state.state | float < trigger.from_state.state | float }}
+    actions:
+      - delay: "00:00:10"
+      - condition: state
+        entity_id: sensor.battctrl_homebatterydiagval_resetreason
+        state: [watchdog, lowmem]
+      - action: persistent_notification.create
+        data:
+          notification_id: battctrl_reset
+          title: "BattCtrl-Reset: {{ states('sensor.battctrl_homebatterydiagval_resetreason') }}"
+          message: >
+            Der Arduino ist neu gestartet ({{ states('sensor.battctrl_homebatterydiagval_resetreason') }}).
+            Programmteil: {{ states('sensor.battctrl_homebatterydiagval_hangstep') }},
+            Watchdog-Resets gesamt: {{ states('sensor.battctrl_homebatterydiagval_wdtresets') }}.
