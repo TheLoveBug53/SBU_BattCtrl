@@ -25,7 +25,19 @@ Alle über den Bibliotheksverwalter der Arduino IDE installierbar:
 
 Die Bibliothek **ArduinoFTPClient wird nicht mehr gebraucht**. Seit Version 2.1 enthält der Sketch einen eigenen kleinen FTP-Client ohne dynamischen Speicher; die Bibliothek verlor bei jedem Abruf Speicher. Anpassungen an Bibliotheken sind nicht nötig.
 
-Getestete Versionen: *bitte aus dem Bibliotheksverwalter eintragen* (Board-Paket und die vier Bibliotheken).
+### Getestete Versionen
+
+Kompiliert mit Arduino IDE 2.x am 30.12.2026:
+
+| Komponente | Version |
+|---|---|
+| Board-Paket Arduino UNO R4 Boards (`arduino:renesas_uno`) | 1.5.3 |
+| Ethernet | 2.0.2 |
+| ArduinoMqttClient | 0.1.8 |
+| CAN (Sandeep Mistry) | 0.3.1 |
+| Time | 1.6.1 |
+
+Aus dem Board-Paket kommen zusätzlich SPI, EEPROM 1.0, WDT 0.0.1 sowie BlockDevices und Storage.
 
 ## Dateien
 
