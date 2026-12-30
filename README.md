@@ -3,12 +3,12 @@
 > **English summary:** SBU_BattCtrl replaces the SMA *Meter Box for Sunny Backup* with an
 > Arduino UNO R4. It sends a calculated "virtual" grid power to the SBU 5000 via CAN and thereby
 > controls charging and discharging: zero feed-in, hold SoC, charge with fixed power, feed-in limit.
-> Grid power comes from the Sunny Home Manager; everything is integrated into Home Assistant via MQTT,
+> Grid power comes from the SMA Sunny Home Manager 2.0 (send interval set to 200 ms); everything is integrated into Home Assistant via MQTT,
 > including saturation detection, SoC calibration, BMS limits and diagnostics.
 > Documentation is in German.
 
 **Status:** Die Vorgängerversionen laufen im Dauerbetrieb an der Anlage des Autors
-(SBU 5000, 30-kWh-Lithiumbatterie, Home Assistant mit Preissteuerung).
+(SBU 5000, 2 × Gobelpower GP-SR1-PC200 mit Pace-BMS, rund 30 kWh, Home Assistant mit Preissteuerung).
 Version 2.1.0 ist eine aufgeräumte Fassung für die Veröffentlichung ohne funktionale
 Änderungen; sie kompiliert fehlerfrei, der Feldtest steht noch aus.
 
@@ -83,7 +83,7 @@ mit Preissteuerung nach dynamischem Stromtarif.
 ## Voraussetzungen
 
 - SMA Sunny Backup SBU 5000 mit Lithium-Batterie und BMS am CAN-Bus
-- **Sunny Home Manager** als Quelle der Netzleistung (Speedwire)
+- **SMA Sunny Home Manager 2.0** als Quelle der Netzleistung (Speedwire), Sendeintervall auf **200 ms** herabgesetzt
 - Arduino UNO R4 Minima, Ethernet-Shield (W5100/W5500), MCP2515-CAN-Modul
 - MQTT-Broker (z. B. Mosquitto-Add-on) und Home Assistant mit MQTT-Integration
 

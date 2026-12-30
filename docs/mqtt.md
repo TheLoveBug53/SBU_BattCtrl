@@ -24,7 +24,7 @@ Die Batteriewerte (`Voltage` bis `EnergyOut`, `SoC`, `Temperature`) kommen erst,
 | Topic | Bedeutung | Einheit | Vorzeichen / Werte | Totband |
 |---|---|---|---|---|
 | `GridOn` | Rückmeldung Netzrelais (Eingang Pin 8) | – | `1` = Netz da, `0` = Inselbetrieb | jede Änderung |
-| `GridPower` | Netzleistung laut Sunny Home Manager | W | + = Bezug, − = Einspeisung | 10 W |
+| `GridPower` | Netzleistung laut SMA Sunny Home Manager 2.0 | W | + = Bezug, − = Einspeisung | 10 W |
 | `Voltage` | Batteriespannung (SBU, 0x305) | V | – | 0,2 V |
 | `Ampere` | Batteriestrom (SBU, 0x305) | A | + = Entladen, − = Laden | 1 A |
 | `Power` | Batterieleistung | W | + = Entladen, − = Laden | 10 W |

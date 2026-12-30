@@ -58,7 +58,7 @@ Alle Dateien liegen im Sketch-Ordner `firmware/SBU_BattCtrl/`. Die Arduino IDE v
 1. Board-Paket und Bibliotheken installieren.
 2. `secrets.example.h` nach `secrets.h` kopieren und ausfüllen: MAC, IP, Seriennummer des Home Managers, MQTT-Broker, optional FTP.
 3. In `config.h` mindestens das Shelly-Topic (oder `CFG_USE_SHELLY_DEFAULT false`) und, falls abweichend, Pins und Wechselrichter-Grenze anpassen.
-4. Im Sunny Home Manager das Messintervall auf 200 ms stellen.
+4. Im SMA Sunny Home Manager 2.0 das **Sendeintervall auf 200 ms herabsetzen** (Werkseinstellung 1 s). Sonst regelt BattCtrl spürbar träger.
 5. Kompilieren und hochladen. Im Serial Monitor (19200 Baud) erscheinen die Schritte „Setup 1/6“ bis „Setup fertig, Regelung laeuft“ und „Watchdog aktiv (5 s)“.
 6. Weboberfläche unter `http://<IP>/` öffnen und Werte prüfen.
 

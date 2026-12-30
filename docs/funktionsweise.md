@@ -8,7 +8,7 @@ Der Sunny Backup (SBU 5000) regelt die Leistung, die ihm die Meter Box als Netzl
 
 Ablauf je Regelschritt, normal alle 200 ms:
 
-1. **Netzleistung** vom Sunny Home Manager lesen (Speedwire-Multicast, 200 ms).
+1. **Netzleistung** vom SMA Sunny Home Manager 2.0 lesen (Speedwire-Multicast, Sendeintervall 200 ms).
 2. **Batterieleistung** vom SBU lesen (CAN 0x305), ersatzweise vom BMS (0x356) oder vom Shelly EM.
 3. **Sollwerte** bestimmen: Modus, Sollleistung, SoC-Grenzen. Quelle ist MQTT (Home Assistant), die Zeitplan-Datei oder die Handwerte, je nach Betriebsart auf der Weboberfläche.
 4. **Psbu berechnen** und senden.

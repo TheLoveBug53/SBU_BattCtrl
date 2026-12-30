@@ -11,7 +11,7 @@ BattCtrl ersetzt die SMA **Meter Box für Sunny Backup**. Die Original-Meter-Box
 | Mikrocontroller | Arduino UNO R4 Minima (Renesas RA4M1, 32 KB RAM, 256 KB Flash) | Hardware-Watchdog wird genutzt |
 | Netzwerk | Ethernet-Shield mit WIZnet-Chip (W5100 oder W5500, die Bibliothek erkennt den Typ selbst) | LAN mit fester IP, kein WLAN, kein DHCP. CS an Pin 10, SD-Karte des Shields an Pin 4 (wird nur abgewählt) |
 | CAN | MCP2515-Modul **HW-184** mit Transceiver TJA1050 und **8-MHz-Quarz** | SPI, CS an Pin 9. 500 kBit/s (siehe Hinweis zum Quarz). Andere MCP2515-Module gehen auch |
-| Netzleistung | **Sunny Home Manager** (SMA), Speedwire-Multicast 239.12.255.254:9522 | Messintervall im Home Manager auf 200 ms stellen. Gefiltert wird auf die Seriennummer in `secrets.h` |
+| Netzleistung | **SMA Sunny Home Manager 2.0**, Speedwire-Multicast 239.12.255.254:9522 | **Sendeintervall im Home Manager auf 200 ms herabsetzen** (siehe unten). Gefiltert wird auf die Seriennummer in `secrets.h` |
 | Batteriemessung, Ersatz | Shelly EM (optional), misst die AC-Leistung des SBU | nur Ersatz, wenn keine frischen CAN-Werte da sind. Kommt per MQTT |
 | Netzrückmeldung | Multifunktionsrelais des SBU 5000, auf „Netz vorhanden“ (Public Grid) eingestellt | Eingang Pin 8, Pull-up-Widerstand im Kabel |
 | Balancer | 2 Relais, je eines pro Batteriepack | Ausgänge Pin 6 und 7, werden immer gemeinsam geschaltet |
@@ -27,8 +27,10 @@ Entwickelt und im Dauerbetrieb an:
 |---|---|
 | Wechselrichter | SMA Sunny Backup SBU 5000 |
 | Batterie | 2 × **Gobelpower GP-SR1-PC200** (LiFePO4), parallel, zusammen rund 30 kWh |
-| BMS-Kommunikation | integriertes BMS der Gobelpower-Packs, CAN im SMA-Protokoll (0x351, 0x355, 0x356, 0x35A) |
-| Netzleistung | Sunny Home Manager |
+| BMS | **Pace-BMS** in jedem Pack, CAN im SMA-Protokoll (0x351, 0x355, 0x356, 0x35A) |
+| Netzleistung | SMA Sunny Home Manager 2.0, Sendeintervall 200 ms |
+
+Wichtig: In den Einstellungen des Home Managers das Sendeintervall der Messwerte auf **200 ms** herabsetzen (Werkseinstellung 1 s). Sonst regelt BattCtrl spürbar träger.
 
 Andere Batterien mit SMA-kompatiblem CAN-BMS sollten ebenso funktionieren, da BattCtrl nur die Standardbotschaften mitliest. Rückmeldungen zu anderen Batterien sind willkommen.
 
@@ -80,7 +82,7 @@ Gesendet wird höchstens alle 150 ms, normal einmal je Home-Manager-Datagramm (2
 | Arduino hängt | Hardware-Watchdog (5 s) | Neustart nach etwa 5 s, danach Batterie auf 0 W, bis Sollwerte kommen. `ResetReason` = `watchdog`, `HangStep` zeigt, wo es hing |
 | Arduino zu wenig Speicher | `FreeRam` < 4000 B | gezielter Neustart, `ResetReason` = `lowmem` |
 | Arduino ohne Strom oder dauerhaft gestört | im SBU: keine 0x410 mehr; in HA: Sensoren laufen per `expire_after` ab, `Watchdog` wechselt nicht mehr | Der SBU verhält sich neutral: nur noch Backup-Betrieb, kein Eigenverbrauch (getestet). Die Batterie wird weder geladen noch entladen, bei Netzausfall versorgt der SBU das Haus weiter. Als zweite Stufe kann HA den Arduino über eine schaltbare Steckdose neu starten |
-| Sunny Home Manager oder Netzwerk weg | kein Datagramm seit 15 s | Zustand „Keine Netzdaten“: Batterie wird auf 0 W gehalten |
+| Home Manager oder Netzwerk weg | kein Datagramm seit 15 s | Zustand „Keine Netzdaten“: Batterie wird auf 0 W gehalten |
 | Home Assistant oder MQTT weg | `target_mode`/`target_power` älter als 30 s | Zeitplan-Datei, sonst Handwerte (Vorgabe: Modus 1 = SoC halten, kein Entladen). Neuverbindung zum Broker alle 15 s |
 | CAN-Botschaft 0x305 fehlt | älter als „Wirkfenster“ (Parameter `cw`, 3,1 s) | Ersatz durch 0x356 bzw. Shelly EM. Ohne Batteriemessung nur reiner Eigenverbrauch (Modus 0) oder Psbu = 0 |
 | Kurze Fehlwerte des BMS | Gegenprüfung 0x305 ↔ 0x356 | Ausreißer über 1500 W Abweichung werden verworfen (`BattRejects`) |
