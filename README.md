@@ -82,7 +82,8 @@ mit Preissteuerung nach dynamischem Stromtarif.
 
 ## Voraussetzungen
 
-- SMA Sunny Backup SBU 5000 mit Lithium-Batterie und BMS am CAN-Bus
+- SMA Sunny Backup SBU 5000 mit **US-Firmware des Sunny Island 5048U ab Version 7.304**, konfiguriert auf **Eigenverbrauch (SelfConsumption)**
+- Lithium-Batterie mit BMS am CAN-Bus
 - **SMA Sunny Home Manager 2.0** als Quelle der Netzleistung (Speedwire), Sendeintervall auf **200 ms** herabgesetzt
 - Arduino UNO R4 Minima, Ethernet-Shield (W5100/W5500), MCP2515-CAN-Modul
 - MQTT-Broker (z. B. Mosquitto-Add-on) und Home Assistant mit MQTT-Integration

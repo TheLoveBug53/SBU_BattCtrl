@@ -48,7 +48,12 @@ Der Arduino gehört wie Home Assistant, MQTT-Broker, Router/Switch und der Sunny
 
 ## Grundeinstellungen von SBU und Batterie
 
-BattCtrl setzt eine **fertig in Betrieb genommene Anlage** voraus. Die Grundeinstellungen im Sunny Backup SBU 5000 (u. a. Batterietyp und Lithium-Betrieb mit externem BMS, CAN-Kommunikation, Betriebsart mit Meter Box, Multifunktionsrelais auf „Netz vorhanden“) und in den Batteriepacks bzw. ihrem BMS (u. a. CAN-Protokoll für SMA, Adressierung bei Parallelbetrieb, Lade- und Entladegrenzen) sind **nicht Teil dieses Projekts**. Maßgeblich sind die Dokumentationen von SMA und des Batterieherstellers.
+BattCtrl setzt eine **fertig in Betrieb genommene Anlage** voraus. Zwingend für BattCtrl sind:
+
+- **Firmware:** Im SBU 5000 muss die aktuelle **US-Firmware des Sunny Island 5048U** laufen, **mindestens Version 7.304**.
+- **Betriebsart:** Der SBU muss auf **Eigenverbrauch (SelfConsumption)** konfiguriert sein. Nur dann regelt er auf die Zählerleistung, die BattCtrl ihm meldet.
+
+Die übrigen Grundeinstellungen im Sunny Backup SBU 5000 (u. a. Batterietyp und Lithium-Betrieb mit externem BMS, CAN-Kommunikation, Multifunktionsrelais auf „Netz vorhanden“) und in den Batteriepacks bzw. ihrem BMS (u. a. CAN-Protokoll für SMA, Adressierung bei Parallelbetrieb, Lade- und Entladegrenzen) sind **nicht Teil dieses Projekts**. Maßgeblich sind die Dokumentationen von SMA und des Batterieherstellers.
 
 ## Einbindung zwischen BMS und SBU 5000
 
