@@ -15,7 +15,7 @@ BattCtrl ersetzt die SMA **Meter Box für Sunny Backup**. Die Original-Meter-Box
 | Batteriemessung, Ersatz | Shelly EM (optional), misst die AC-Leistung des SBU | nur Ersatz, wenn keine frischen CAN-Werte da sind. Kommt per MQTT |
 | Netzrückmeldung | Multifunktionsrelais des SBU 5000, auf „Netz vorhanden“ (Public Grid) eingestellt | Eingang Pin 8, Pull-up-Widerstand im Kabel |
 | Balancer | 2 Relais, je eines pro Batteriepack | Ausgänge Pin 6 und 7, werden immer gemeinsam geschaltet. Setzt einen Umbau der Packs voraus, siehe [Balancer-Steuerung](#balancer-steuerung) |
-| Stromversorgung | 5-V-USB-Netzteil an der USB-C-Buchse | alternativ 6–24 V an VIN möglich |
+| Stromversorgung | 5-V-USB-Netzteil an der USB-C-Buchse, **am unterbrechungsfreien Ausgang des Backup-Systems** | alternativ 6–24 V an VIN möglich. Ebenso Netzwerk-Switch, MQTT-Broker und Home Assistant, siehe unten |
 
 Batteriekapazität und Zellzahl braucht BattCtrl nicht. SoC, Spannung, Strom und Temperatur liefert der SBU fertig per CAN.
 
@@ -41,6 +41,14 @@ Freigegeben wird der Zusatz-Balancer über einen Enable-Eingang, der ab Werk per
 > ⚠️ Der Umbau (Lötbrücke entfernen, Enable herausführen) erfordert das Öffnen der Batteriepacks. Das kann die Herstellergarantie beenden und darf nur mit entsprechender Sachkunde erfolgen (hohe Ströme, Kurzschlussgefahr). Ohne Umbau bleiben die Relaisausgänge einfach unbeschaltet; BattCtrl funktioniert sonst unverändert.
 
 Andere Batterien mit SMA-kompatiblem CAN-BMS sollten ebenso funktionieren, da BattCtrl nur die Standardbotschaften mitliest. Rückmeldungen zu anderen Batterien sind willkommen.
+
+## Stromversorgung
+
+Der Arduino gehört wie Home Assistant, MQTT-Broker, Router/Switch und der Sunny Home Manager an die **unterbrechungsfreie (Backup-)Phase** des Sunny Backup. Dann laufen Steuerung und Kommunikation bei einem Netzausfall weiter, und BattCtrl erkennt über den Eingang „Netz vorhanden“ den Inselbetrieb, statt selbst auszufallen. Nach Netzrückkehr muss so nichts neu starten.
+
+## Grundeinstellungen von SBU und Batterie
+
+BattCtrl setzt eine **fertig in Betrieb genommene Anlage** voraus. Die Grundeinstellungen im Sunny Backup SBU 5000 (u. a. Batterietyp und Lithium-Betrieb mit externem BMS, CAN-Kommunikation, Betriebsart mit Meter Box, Multifunktionsrelais auf „Netz vorhanden“) und in den Batteriepacks bzw. ihrem BMS (u. a. CAN-Protokoll für SMA, Adressierung bei Parallelbetrieb, Lade- und Entladegrenzen) sind **nicht Teil dieses Projekts**. Maßgeblich sind die Dokumentationen von SMA und des Batterieherstellers.
 
 ## Einbindung zwischen BMS und SBU 5000
 

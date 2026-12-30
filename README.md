@@ -86,6 +86,8 @@ mit Preissteuerung nach dynamischem Stromtarif.
 - **SMA Sunny Home Manager 2.0** als Quelle der Netzleistung (Speedwire), Sendeintervall auf **200 ms** herabgesetzt
 - Arduino UNO R4 Minima, Ethernet-Shield (W5100/W5500), MCP2515-CAN-Modul
 - MQTT-Broker (z. B. Mosquitto-Add-on) und Home Assistant mit MQTT-Integration
+- Eine nach Herstellerangaben in Betrieb genommene Anlage: Grundeinstellungen in SBU 5000 und Batterie-BMS gemäß Doku von SMA bzw. Batteriehersteller ([Details](docs/hardware.md#grundeinstellungen-von-sbu-und-batterie))
+- Versorgung von Arduino, Netzwerk und Home Assistant über die **unterbrechungsfreie Phase** des Backup-Systems
 
 ## Lizenz
 
