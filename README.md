@@ -1,5 +1,17 @@
 # SBU_BattCtrl – Arduino-Batteriecontroller für SMA Sunny Backup SBU 5000
 
+> **English summary:** SBU_BattCtrl replaces the SMA *Meter Box for Sunny Backup* with an
+> Arduino UNO R4. It sends a calculated "virtual" grid power to the SBU 5000 via CAN and thereby
+> controls charging and discharging: zero feed-in, hold SoC, charge with fixed power, feed-in limit.
+> Grid power comes from the Sunny Home Manager; everything is integrated into Home Assistant via MQTT,
+> including saturation detection, SoC calibration, BMS limits and diagnostics.
+> Documentation is in German.
+
+**Status:** Die Vorgängerversionen laufen im Dauerbetrieb an der Anlage des Autors
+(SBU 5000, 30-kWh-Lithiumbatterie, Home Assistant mit Preissteuerung).
+Version 2.1.0 ist eine aufgeräumte Fassung für die Veröffentlichung ohne funktionale
+Änderungen; sie kompiliert fehlerfrei, der Feldtest steht noch aus.
+
 SBU_BattCtrl ersetzt die SMA **Meter Box für Sunny Backup** durch einen Arduino.
 Statt der echten Netzleistung meldet er dem Sunny Backup (SBU 5000) eine berechnete,
 „virtuelle“ Zählerleistung und gibt ihm damit eine Strategie vor: Eigenverbrauch
