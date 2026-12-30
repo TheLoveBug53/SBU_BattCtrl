@@ -19,6 +19,19 @@ BattCtrl ersetzt die SMA **Meter Box für Sunny Backup**. Die Original-Meter-Box
 
 Batteriekapazität und Zellzahl braucht BattCtrl nicht. SoC, Spannung, Strom und Temperatur liefert der SBU fertig per CAN.
 
+### Referenzanlage
+
+Entwickelt und im Dauerbetrieb an:
+
+| | |
+|---|---|
+| Wechselrichter | SMA Sunny Backup SBU 5000 |
+| Batterie | 2 × **Gobelpower GP-SR1-PC200** (LiFePO4), parallel, zusammen rund 30 kWh |
+| BMS-Kommunikation | integriertes BMS der Gobelpower-Packs, CAN im SMA-Protokoll (0x351, 0x355, 0x356, 0x35A) |
+| Netzleistung | Sunny Home Manager |
+
+Andere Batterien mit SMA-kompatiblem CAN-BMS sollten ebenso funktionieren, da BattCtrl nur die Standardbotschaften mitliest. Rückmeldungen zu anderen Batterien sind willkommen.
+
 ## Einbindung zwischen BMS und SBU 5000
 
 BattCtrl sitzt **nicht zwischen** BMS und SBU und verändert keine Botschaften. Es ist ein **zusätzlicher Teilnehmer am bestehenden CAN-Bus** zwischen SBU und BMS, dort wo sonst die Meter Box hängt. Die Botschaften des BMS an den SBU (0x351, 0x355, 0x356, 0x35A …) gehen unverändert direkt zum SBU. Die Batterieschutzgrenzen des BMS wirken deshalb immer, auch wenn BattCtrl ausfällt.
