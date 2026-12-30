@@ -27,7 +27,7 @@ Die Bibliothek **ArduinoFTPClient wird nicht mehr gebraucht**. Seit Version 2.1 
 
 ### Getestete Versionen
 
-Kompiliert mit Arduino IDE 2.x am 30.12.2026:
+Fehlerfrei kompiliert mit Arduino IDE 2.x am 30.12.2026: Programmspeicher 136.776 Byte (52 %), globale Variablen 14.312 Byte (43 % des RAM).
 
 | Komponente | Version |
 |---|---|
