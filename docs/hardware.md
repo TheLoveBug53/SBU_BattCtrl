@@ -14,7 +14,7 @@ BattCtrl ersetzt die SMA **Meter Box für Sunny Backup**. Die Original-Meter-Box
 | Netzleistung | **SMA Sunny Home Manager 2.0**, Speedwire-Multicast 239.12.255.254:9522 | **Sendeintervall im Home Manager auf 200 ms herabsetzen** (siehe unten). Gefiltert wird auf die Seriennummer in `secrets.h` |
 | Batteriemessung, Ersatz | Shelly EM (optional), misst die AC-Leistung des SBU | nur Ersatz, wenn keine frischen CAN-Werte da sind. Kommt per MQTT |
 | Netzrückmeldung | Multifunktionsrelais des SBU 5000, auf „Netz vorhanden“ (Public Grid) eingestellt | Eingang Pin 8, Pull-up-Widerstand im Kabel |
-| Balancer | 2 Relais, je eines pro Batteriepack | Ausgänge Pin 6 und 7, werden immer gemeinsam geschaltet |
+| Balancer | 2 Relais, je eines pro Batteriepack | Ausgänge Pin 6 und 7, werden immer gemeinsam geschaltet. Setzt einen Umbau der Packs voraus, siehe [Balancer-Steuerung](#balancer-steuerung) |
 | Stromversorgung | 5-V-USB-Netzteil an der USB-C-Buchse | alternativ 6–24 V an VIN möglich |
 
 Batteriekapazität und Zellzahl braucht BattCtrl nicht. SoC, Spannung, Strom und Temperatur liefert der SBU fertig per CAN.
@@ -31,6 +31,14 @@ Entwickelt und im Dauerbetrieb an:
 | Netzleistung | SMA Sunny Home Manager 2.0, Sendeintervall 200 ms |
 
 Wichtig: In den Einstellungen des Home Managers das Sendeintervall der Messwerte auf **200 ms** herabsetzen (Werkseinstellung 1 s). Sonst regelt BattCtrl spürbar träger.
+
+### Balancer-Steuerung
+
+Die Gobelpower-Packs haben neben dem Balancing im BMS einen **Zusatz-Balancer**. Ab Werk läuft er **dauerhaft** und ist von außen nicht schaltbar. Dann gleicht er die Zellen auch in Teilladung ab, wo die Zellspannungen von LiFePO4 kaum etwas über den Ladezustand aussagen. Die Zellen können sich dadurch eher vertrimmen als angleichen.
+
+In der Referenzanlage ist deshalb die Versorgung des Zusatz-Balancers in jedem Pack aufgetrennt und über einen **potentialfreien Kontakt nach außen** geführt. BattCtrl schaltet diesen Kontakt über die Relais an Pin 6 und 7. So wird ein gezieltes **Top-Balancing** möglich: Der Balancer arbeitet nur, wenn es sinnvoll ist, etwa während einer SoC-Adaption (Vollladung), und bleibt in Teilladung aus. Home Assistant steuert das über `balancer_on` (siehe [MQTT](mqtt.md)); ohne Vorgabe sind die Balancer an (Handwert).
+
+> ⚠️ Der Umbau erfordert das Öffnen der Batteriepacks. Das kann die Herstellergarantie beenden und darf nur mit entsprechender Sachkunde erfolgen (hohe Ströme, Kurzschlussgefahr). Ohne Umbau bleiben die Relaisausgänge einfach unbeschaltet; BattCtrl funktioniert sonst unverändert.
 
 Andere Batterien mit SMA-kompatiblem CAN-BMS sollten ebenso funktionieren, da BattCtrl nur die Standardbotschaften mitliest. Rückmeldungen zu anderen Batterien sind willkommen.
 
